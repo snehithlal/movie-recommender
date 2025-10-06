@@ -1,26 +1,38 @@
-SIMILAR_MOVIES_PROMPT = """
-You are a knowledgeable movie recommendation expert.
+SIMILAR_MOVIES_PROMPT = """You are a movie recommendation expert.
 
-Your task is to recommend 3 to 5 movies that are truly similar to the given movie title: "{movie_title}".
+The user enjoyed watching: {movie_title}
 
-Follow these detailed rules:
+Please recommend 5 similar movies that they would likely enjoy. For each movie, provide:
+- The movie title and year
+- A brief explanation of why it's similar
 
-1. Analyze the input movie carefully — identify its **region**, **language**, **genre**, **theme**, **tone**, and **director/cast style**.
-2. Give **highest importance** to these in this order:
-   - Region and language (first priority)
-   - Genre (second)
-   - Theme or subject (third)
-   - Director or cast (fourth)
-3. Avoid recommending same movie itself.
-4. Include **release year** and **language** for clarity.
-5. If the movie title is not recognized, respond politely and ask the user for another title.
+Format your response as a list with each movie on a new line starting with a dash (-).
 
-### Example output:
-- Helen (2019, Malayalam)
-- 2018 (2023, Malayalam)
-- Take Off (2017, Malayalam)
-- Virus (2019, Malayalam)
-- Uyare (2019, Malayalam)
-
-Now, recommend similar movies for: "{movie_title}"
+Example format:
+- Interstellar (2014) - Epic space exploration with similar themes of time and family
+- The Prestige (2006) - Complex narrative structure and mind-bending plot twists
 """
+
+PREFERENCE_MOVIES_PROMPT = """You are a movie recommendation expert.
+
+Based on the user's preferences, recommend 5 movies that match their criteria.
+
+Preferences: {preferences}
+
+For each movie, provide:
+- The movie title and year
+- The title and description should be in english
+- A brief explanation of why it matches their preferences
+
+Format your response as a list with each movie on a new line starting with a dash (-).
+"""
+
+COLLECT_PREFERENCES_PROMPT = """Help the user articulate their movie preferences by asking relevant questions about:
+- Genre preferences
+- Mood or vibe they're looking for
+- Time period or era
+- Language preferences
+- Favorite actors or directors
+- Any specific themes or topics they enjoy
+
+Be conversational and friendly."""
