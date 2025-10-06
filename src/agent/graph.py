@@ -15,7 +15,6 @@ def create_recommender_graph() -> StateGraph:
   app = graph.compile()
   return app
 
-
 def run_recommender():
   app = create_recommender_graph()
   response = app.invoke({})
