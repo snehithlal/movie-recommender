@@ -40,32 +40,34 @@ def route_to_next_node(state: MovieRecommenderState) -> str:
     return "suggest_similar_movies"
 
 def collect_preferences(state: MovieRecommenderState) -> MovieRecommenderState:
-  """Collect detailed preferences from the user using AI assistance."""
-  print("\n📝 Let's gather your movie preferences...\n")
+  """Collect preferences from user in natural language and extract structured data."""
+  print("\n📝 Tell me what kind of movie you're looking for...\n")
+  print("Examples:")
+  print("  • 'A sci-fi thriller from the 2010s with a dark vibe'")
+  print("  • 'Korean romantic comedy that's feel-good'")
+  print("  • 'Action movies like John Wick with Keanu Reeves'")
+  print("  • 'Classic 90s drama with emotional depth'\n")
 
-  # Collect basic preferences
-  genre = input("🎭 Preferred genre (e.g., action, comedy, sci-fi, drama) [Press Enter to skip]: ").strip()
-  language = input("🌍 Language (e.g., english, hindi, korean) [Press Enter to skip]: ").strip()
-  year = input("📅 Time period (e.g., 2020s, 1990s, classic) [Press Enter to skip]: ").strip()
-  mood = input("😊 Mood/Vibe (e.g., feel-good, dark, thrilling, emotional) [Press Enter to skip]: ").strip()
-  cast = input("🎬 Favorite actors/directors [Press Enter to skip]: ").strip()
+  user_description = input("✍️  Your movie preferences: ").strip()
 
-  preferences = {}
-  if genre:
-    preferences["genre"] = genre
-  if language:
-    preferences["language"] = language
-  if year:
-    preferences["year"] = year
-  if mood:
-    preferences["mood"] = mood
-  if cast:
-    preferences["cast"] = cast
+  # Use AI to extract structured preferences from natural language
+  extraction_prompt = COLLECT_PREFERENCES_PROMPT.format(user_description=user_description)
 
-  # If no preferences given, ask for free-form description
-  if not preferences:
-    free_form = input("✍️  Describe what kind of movie you're looking for: ").strip()
-    preferences["description"] = free_form
+  llm = settings.get_llm()
+  response = llm.invoke([SystemMessage(content=extraction_prompt)])
+  extracted_text = response.content.strip()
+
+  # Parse the extracted preferences
+  preferences = {"description": user_description}
+
+  # Try to extract structured fields from AI response
+  for line in extracted_text.split('\n'):
+    if ':' in line:
+      key, value = line.split(':', 1)
+      key = key.strip().lower().replace(' ', '_')
+      value = value.strip()
+      if value and value.lower() not in ['none', 'n/a', 'not specified']:
+        preferences[key] = value
 
   state["preferences"] = preferences
   return state
